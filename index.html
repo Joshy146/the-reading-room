@@ -30,7 +30,30 @@ dialog{border:1px solid var(--gold);background:var(--espresso);color:var(--cream
 dialog::backdrop{background:rgba(0,0,0,.7)} .stars{font-size:28px;color:var(--gold);cursor:pointer;letter-spacing:4px}
 .timer{font-size:52px;text-align:center;color:var(--gold);margin:10px}.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat div{background:#120e0c;border-radius:12px;padding:14px;text-align:center}.stat b{font-size:26px;color:var(--gold);display:block}
 .hidden{display:none}
+
+@keyframes flicker{0%,100%{opacity:.55}45%{opacity:.85}60%{opacity:.65}75%{opacity:.95}}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(110vh) translateX(6vw) rotate(340deg)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes sway{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(420px 260px at 12% 8%,rgba(255,170,60,.16),transparent 65%),radial-gradient(420px 260px at 88% 14%,rgba(255,140,50,.12),transparent 65%),radial-gradient(700px 420px at 50% 110%,rgba(122,18,38,.28),transparent 65%);animation:flicker 4.5s ease-in-out infinite}
+main,header{position:relative;z-index:2}
+.vines{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.vines svg{position:absolute;width:210px;opacity:.9;filter:drop-shadow(0 4px 10px rgba(0,0,0,.7));animation:sway 9s ease-in-out infinite}
+.vines .tr{right:0;top:0;scale:-1 1}.vines .bl{left:0;bottom:0;scale:1 -1}.vines .br{right:0;bottom:0;scale:-1 -1}
+.petal{position:fixed;top:-6vh;z-index:1;pointer-events:none;color:#a31636;text-shadow:0 2px 8px rgba(0,0,0,.8);animation:fall linear infinite}
+.card{animation:riseIn .7s cubic-bezier(.2,.8,.25,1) both}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}.card:nth-child(4){animation-delay:.24s}
+h1 span{background:linear-gradient(100deg,#8a6a35,#e8c87a 40%,#fff2cf 50%,#e8c87a 60%,#8a6a35);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite}
+.book{transition:transform .35s cubic-bezier(.2,.9,.3,1.4)}
+.book:hover,.book:active{transform:translateY(-12px) rotate(-2deg) scale(1.05)}
+.book:hover img{box-shadow:0 18px 34px rgba(0,0,0,.75),0 0 24px rgba(163,22,54,.45)}
+.shelfTitle:after{content:'❦';color:var(--rose);margin-left:8px}
+dialog{animation:riseIn .35s cubic-bezier(.2,.9,.3,1.2) both}
+nav button.on{text-shadow:0 0 14px rgba(201,162,75,.9)}
+button{transition:transform .15s,box-shadow .3s}button:active{transform:scale(.96)}button:hover{box-shadow:0 0 18px rgba(201,162,75,.45)}
 </style></head><body>
+<div class="vines"><svg viewBox="0 0 200 200" fill="none"><path d="M8 0 C30 50 6 90 34 128 C52 152 44 178 62 200" stroke="#2e4a2a" stroke-width="4"/><path d="M0 34 C44 44 74 26 108 44 C136 58 158 48 190 66" stroke="#243d21" stroke-width="3"/><g fill="#7a1226"><circle cx="34" cy="70" r="11"/><circle cx="26" cy="62" r="8"/><circle cx="43" cy="62" r="8"/><circle cx="34" cy="79" r="8"/></g><circle cx="34" cy="70" r="4" fill="#c9a24b"/><g fill="#a31636"><circle cx="96" cy="40" r="9"/><circle cx="89" cy="33" r="6.5"/><circle cx="103" cy="33" r="6.5"/><circle cx="96" cy="47" r="6.5"/></g><circle cx="96" cy="40" r="3.2" fill="#e8c87a"/><g fill="#35542f"><ellipse cx="18" cy="104" rx="14" ry="6" transform="rotate(-38 18 104)"/><ellipse cx="58" cy="128" rx="15" ry="6" transform="rotate(28 58 128)"/><ellipse cx="132" cy="52" rx="14" ry="6" transform="rotate(-18 132 52)"/><ellipse cx="70" cy="26" rx="12" ry="5" transform="rotate(14 70 26)"/></g><g fill="#d8d2c4"><path d="M22 88 l5 9 l-9 -2z"/><path d="M48 150 l6 8 l-10 -1z"/><path d="M120 44 l7 7 l-10 1z"/></g></svg><svg class="tr" viewBox="0 0 200 200" fill="none"><path d="M8 0 C30 50 6 90 34 128 C52 152 44 178 62 200" stroke="#2e4a2a" stroke-width="4"/><path d="M0 34 C44 44 74 26 108 44 C136 58 158 48 190 66" stroke="#243d21" stroke-width="3"/><g fill="#7a1226"><circle cx="34" cy="70" r="11"/><circle cx="26" cy="62" r="8"/><circle cx="43" cy="62" r="8"/><circle cx="34" cy="79" r="8"/></g><circle cx="34" cy="70" r="4" fill="#c9a24b"/><g fill="#a31636"><circle cx="96" cy="40" r="9"/><circle cx="89" cy="33" r="6.5"/><circle cx="103" cy="33" r="6.5"/><circle cx="96" cy="47" r="6.5"/></g><circle cx="96" cy="40" r="3.2" fill="#e8c87a"/><g fill="#35542f"><ellipse cx="18" cy="104" rx="14" ry="6" transform="rotate(-38 18 104)"/><ellipse cx="58" cy="128" rx="15" ry="6" transform="rotate(28 58 128)"/><ellipse cx="132" cy="52" rx="14" ry="6" transform="rotate(-18 132 52)"/><ellipse cx="70" cy="26" rx="12" ry="5" transform="rotate(14 70 26)"/></g><g fill="#d8d2c4"><path d="M22 88 l5 9 l-9 -2z"/><path d="M48 150 l6 8 l-10 -1z"/><path d="M120 44 l7 7 l-10 1z"/></g></svg><svg class="bl" viewBox="0 0 200 200" fill="none"><path d="M8 0 C30 50 6 90 34 128 C52 152 44 178 62 200" stroke="#2e4a2a" stroke-width="4"/><path d="M0 34 C44 44 74 26 108 44 C136 58 158 48 190 66" stroke="#243d21" stroke-width="3"/><g fill="#7a1226"><circle cx="34" cy="70" r="11"/><circle cx="26" cy="62" r="8"/><circle cx="43" cy="62" r="8"/><circle cx="34" cy="79" r="8"/></g><circle cx="34" cy="70" r="4" fill="#c9a24b"/><g fill="#a31636"><circle cx="96" cy="40" r="9"/><circle cx="89" cy="33" r="6.5"/><circle cx="103" cy="33" r="6.5"/><circle cx="96" cy="47" r="6.5"/></g><circle cx="96" cy="40" r="3.2" fill="#e8c87a"/><g fill="#35542f"><ellipse cx="18" cy="104" rx="14" ry="6" transform="rotate(-38 18 104)"/><ellipse cx="58" cy="128" rx="15" ry="6" transform="rotate(28 58 128)"/><ellipse cx="132" cy="52" rx="14" ry="6" transform="rotate(-18 132 52)"/><ellipse cx="70" cy="26" rx="12" ry="5" transform="rotate(14 70 26)"/></g><g fill="#d8d2c4"><path d="M22 88 l5 9 l-9 -2z"/><path d="M48 150 l6 8 l-10 -1z"/><path d="M120 44 l7 7 l-10 1z"/></g></svg><svg class="br" viewBox="0 0 200 200" fill="none"><path d="M8 0 C30 50 6 90 34 128 C52 152 44 178 62 200" stroke="#2e4a2a" stroke-width="4"/><path d="M0 34 C44 44 74 26 108 44 C136 58 158 48 190 66" stroke="#243d21" stroke-width="3"/><g fill="#7a1226"><circle cx="34" cy="70" r="11"/><circle cx="26" cy="62" r="8"/><circle cx="43" cy="62" r="8"/><circle cx="34" cy="79" r="8"/></g><circle cx="34" cy="70" r="4" fill="#c9a24b"/><g fill="#a31636"><circle cx="96" cy="40" r="9"/><circle cx="89" cy="33" r="6.5"/><circle cx="103" cy="33" r="6.5"/><circle cx="96" cy="47" r="6.5"/></g><circle cx="96" cy="40" r="3.2" fill="#e8c87a"/><g fill="#35542f"><ellipse cx="18" cy="104" rx="14" ry="6" transform="rotate(-38 18 104)"/><ellipse cx="58" cy="128" rx="15" ry="6" transform="rotate(28 58 128)"/><ellipse cx="132" cy="52" rx="14" ry="6" transform="rotate(-18 132 52)"/><ellipse cx="70" cy="26" rx="12" ry="5" transform="rotate(14 70 26)"/></g><g fill="#d8d2c4"><path d="M22 88 l5 9 l-9 -2z"/><path d="M48 150 l6 8 l-10 -1z"/><path d="M120 44 l7 7 l-10 1z"/></g></svg></div>
 <header><h1>The <span>Reading</span> Room</h1><div class="sub">for Elise, who likes her love stories dangerous</div></header>
 <main>
 <section id="view-home"></section>
@@ -55,7 +78,10 @@ dialog::backdrop{background:rgba(0,0,0,.7)} .stars{font-size:28px;color:var(--go
  <label>Goal (minutes)<select id="goal"><option>10</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select></label>
  <div class="timer" id="timer">20:00</div>
  <div class="row"><button onclick="startTimer()">Start</button><button class="ghost" onclick="pauseTimer()">Pause</button><button class="ghost" onclick="endTimer()">End session</button></div>
- <p id="ritualMsg" style="text-align:center;color:var(--beige)"></p></div>
+ <p id="ritualMsg" style="text-align:center;color:var(--beige)"></p>
+ <label>Remind me at<input type="time" id="remindTime" value="20:00"></label>
+ <button class="ghost" style="width:100%" onclick="setReminder()">Save reminder</button>
+ <p style="color:var(--beige);font-size:13px">Heads up: iPhone web apps can\'t always push at an exact time like a native app. This saves her ritual time and asks permission where supported.</p></div>
 </section>
 <section id="view-journal" class="hidden"></section>
 <section id="view-stats" class="hidden"></section>
@@ -137,6 +163,8 @@ function openBook(id){const b=books.find(x=>x.id===id);const d=document.getEleme
  <label>Notes & favorite quotes<textarea id="dNotes" rows="4">${esc(b.notes)}</textarea></label>
  <div class="row"><button onclick="saveBook('${b.id}')">Save</button>
  <button class="ghost" onclick="toggleFav('${b.id}')">${b.favorite?'♥ Favorite':'♡ Favorite'}</button>
+ <button class="ghost" onclick="moveBook('${b.id}',-1)">← Move</button>
+ <button class="ghost" onclick="moveBook('${b.id}',1)">Move →</button>
  <button class="ghost" onclick="delBook('${b.id}')">Remove</button></div>
  <p style="text-align:center"><button class="ghost" onclick="document.getElementById('detail').close()">Close</button></p>`;
  d.showModal()}
@@ -203,6 +231,12 @@ function exportData(){const blob=new Blob([JSON.stringify({books,sessions,journa
 function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const d=JSON.parse(r.result);books=d.books||[];sessions=d.sessions||[];journal=d.journal||[];save();alert('Library restored.')}catch(x){alert('That file did not look like a Reading Room backup.')}};r.readAsText(f)}
 try{const a=JSON.parse(localStorage.getItem('rr_accent')||'null');if(a)setAccent(a.gold,a.blood)}catch(e){}
+function moveBook(id,dir){const i=books.findIndex(x=>x.id===id);const j=i+dir;if(j<0||j>=books.length)return;[books[i],books[j]]=[books[j],books[i]];save();openBook(id)}
+async function setReminder(){const t=document.getElementById('remindTime').value;localStorage.setItem('rr_remind',t);
+ if('Notification' in window){const perm=await Notification.requestPermission();
+  document.getElementById('ritualMsg').textContent=perm==='granted'?('Reminder saved for '+t+'. Your next chapter is waiting.'):('Ritual time saved for '+t+'. Notifications are off in browser settings.')}
+ else document.getElementById('ritualMsg').textContent='Ritual time saved for '+t+'.'}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 render();
+for(let i=0;i<14;i++){const p=document.createElement('div');p.className='petal';p.textContent=i%3?'\u2740':'\u273f';p.style.left=(Math.random()*96)+'vw';p.style.fontSize=(12+Math.random()*16)+'px';p.style.animationDuration=(11+Math.random()*14)+'s';p.style.animationDelay=(-Math.random()*18)+'s';p.style.opacity=.35+Math.random()*.5;document.body.appendChild(p)}
 </script></body></html>
