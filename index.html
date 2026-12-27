@@ -52,6 +52,26 @@ h1 span{background:linear-gradient(100deg,#8a6a35,#e8c87a 40%,#fff2cf 50%,#e8c87
 dialog{animation:riseIn .35s cubic-bezier(.2,.9,.3,1.2) both}
 nav button.on{text-shadow:0 0 14px rgba(201,162,75,.9)}
 button{transition:transform .15s,box-shadow .3s}button:active{transform:scale(.96)}button:hover{box-shadow:0 0 18px rgba(201,162,75,.45)}
+
+/* --- realistic library overhaul --- */
+body{background:radial-gradient(1000px 520px at 50% -8%,rgba(122,18,38,.5),transparent 60%),radial-gradient(600px 500px at 8% 30%,rgba(255,166,66,.10),transparent 60%),radial-gradient(600px 500px at 92% 30%,rgba(255,166,66,.08),transparent 60%),repeating-radial-gradient(circle at 24px 24px,rgba(201,162,75,.045) 0 2px,transparent 2px 48px),linear-gradient(180deg,#1c1014,#0b0709 70%)}
+.card{background:linear-gradient(180deg,rgba(52,32,36,.92),rgba(24,14,18,.96));border:1px solid rgba(201,162,75,.38);border-radius:20px;box-shadow:0 24px 50px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,235,200,.10),inset 0 0 60px rgba(0,0,0,.45)}
+.shelf{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 55%,transparent);border-radius:14px;padding:16px 10px 0;box-shadow:inset 0 18px 28px rgba(0,0,0,.65)}
+.plank{height:18px;border-radius:3px;background:repeating-linear-gradient(93deg,rgba(0,0,0,.22) 0 2px,transparent 2px 26px),repeating-linear-gradient(0deg,rgba(255,210,150,.05) 0 1px,transparent 1px 5px),linear-gradient(180deg,#7a4a28,#4c2c16 45%,#2c190c);box-shadow:0 14px 22px rgba(0,0,0,.8),inset 0 2px 2px rgba(255,220,170,.35),inset 0 -3px 5px rgba(0,0,0,.7)}
+.book{width:96px}
+.book img,.book .noCover{height:144px;border-radius:3px 7px 7px 3px;box-shadow:inset 4px 0 7px rgba(255,255,255,.18),inset -6px 0 10px rgba(0,0,0,.45),10px 14px 22px rgba(0,0,0,.75)}
+.book{position:relative}.book:after{content:'';position:absolute;left:4px;right:4px;bottom:34px;height:14px;background:radial-gradient(ellipse at center,rgba(0,0,0,.75),transparent 70%);filter:blur(3px);z-index:-1}
+nav{background:linear-gradient(180deg,rgba(28,17,21,.92),rgba(12,8,10,.98));backdrop-filter:blur(14px);border-top:1px solid rgba(201,162,75,.4);box-shadow:0 -14px 34px rgba(0,0,0,.65)}
+nav button{font-size:12px;letter-spacing:.6px}
+.quote{font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;text-align:center;color:var(--cream);line-height:1.45}
+.quote small{display:block;margin-top:8px;color:var(--gold);font-size:14px;letter-spacing:2px}
+.ringWrap{display:flex;gap:16px;align-items:center}.ring{width:92px;height:92px;flex:0 0 auto}
+.stat b{font-size:30px;color:var(--gold);text-shadow:0 2px 14px rgba(201,162,75,.45)}
+input,select,textarea{background:rgba(10,6,8,.72);border:1px solid rgba(201,162,75,.35);border-radius:12px}
+button{background:linear-gradient(180deg,#8f1730,#5d0d20);border:1px solid rgba(232,200,122,.55);border-radius:999px;box-shadow:0 10px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+button.ghost{background:rgba(20,12,15,.7)}
+
+.shelf{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.18) 72%,transparent 72%),repeating-linear-gradient(93deg,rgba(0,0,0,.25) 0 2px,transparent 2px 26px) bottom/100% 22px no-repeat,linear-gradient(180deg,transparent 86%,#7a4a28 86%,#4c2c16 93%,#241307) ;border-bottom:8px solid #170c04;min-height:196px}
 </style></head><body>
 <div class="vines"><svg viewBox="0 0 200 200" fill="none"><path d="M8 0 C30 50 6 90 34 128 C52 152 44 178 62 200" stroke="#2e4a2a" stroke-width="4"/><path d="M0 34 C44 44 74 26 108 44 C136 58 158 48 190 66" stroke="#243d21" stroke-width="3"/><g fill="#7a1226"><circle cx="34" cy="70" r="11"/><circle cx="26" cy="62" r="8"/><circle cx="43" cy="62" r="8"/><circle cx="34" cy="79" r="8"/></g><circle cx="34" cy="70" r="4" fill="#c9a24b"/><g fill="#a31636"><circle cx="96" cy="40" r="9"/><circle cx="89" cy="33" r="6.5"/><circle cx="103" cy="33" r="6.5"/><circle cx="96" cy="47" r="6.5"/></g><circle cx="96" cy="40" r="3.2" fill="#e8c87a"/><g fill="#35542f"><ellipse cx="18" cy="104" rx="14" ry="6" transform="rotate(-38 18 104)"/><ellipse cx="58" cy="128" rx="15" ry="6" transform="rotate(28 58 128)"/><ellipse cx="132" cy="52" rx="14" ry="6" transform="rotate(-18 132 52)"/><ellipse cx="70" cy="26" rx="12" ry="5" transform="rotate(14 70 26)"/></g><g fill="#d8d2c4"><path d="M22 88 l5 9 l-9 -2z"/><path d="M48 150 l6 8 l-10 -1z"/><path d="M120 44 l7 7 l-10 1z"/></g></svg><svg class="tr" viewBox="0 0 200 200" fill="none"><path d="M8 0 C30 50 6 90 34 128 C52 152 44 178 62 200" stroke="#2e4a2a" stroke-width="4"/><path d="M0 34 C44 44 74 26 108 44 C136 58 158 48 190 66" stroke="#243d21" stroke-width="3"/><g fill="#7a1226"><circle cx="34" cy="70" r="11"/><circle cx="26" cy="62" r="8"/><circle cx="43" cy="62" r="8"/><circle cx="34" cy="79" r="8"/></g><circle cx="34" cy="70" r="4" fill="#c9a24b"/><g fill="#a31636"><circle cx="96" cy="40" r="9"/><circle cx="89" cy="33" r="6.5"/><circle cx="103" cy="33" r="6.5"/><circle cx="96" cy="47" r="6.5"/></g><circle cx="96" cy="40" r="3.2" fill="#e8c87a"/><g fill="#35542f"><ellipse cx="18" cy="104" rx="14" ry="6" transform="rotate(-38 18 104)"/><ellipse cx="58" cy="128" rx="15" ry="6" transform="rotate(28 58 128)"/><ellipse cx="132" cy="52" rx="14" ry="6" transform="rotate(-18 132 52)"/><ellipse cx="70" cy="26" rx="12" ry="5" transform="rotate(14 70 26)"/></g><g fill="#d8d2c4"><path d="M22 88 l5 9 l-9 -2z"/><path d="M48 150 l6 8 l-10 -1z"/><path d="M120 44 l7 7 l-10 1z"/></g></svg><svg class="bl" viewBox="0 0 200 200" fill="none"><path d="M8 0 C30 50 6 90 34 128 C52 152 44 178 62 200" stroke="#2e4a2a" stroke-width="4"/><path d="M0 34 C44 44 74 26 108 44 C136 58 158 48 190 66" stroke="#243d21" stroke-width="3"/><g fill="#7a1226"><circle cx="34" cy="70" r="11"/><circle cx="26" cy="62" r="8"/><circle cx="43" cy="62" r="8"/><circle cx="34" cy="79" r="8"/></g><circle cx="34" cy="70" r="4" fill="#c9a24b"/><g fill="#a31636"><circle cx="96" cy="40" r="9"/><circle cx="89" cy="33" r="6.5"/><circle cx="103" cy="33" r="6.5"/><circle cx="96" cy="47" r="6.5"/></g><circle cx="96" cy="40" r="3.2" fill="#e8c87a"/><g fill="#35542f"><ellipse cx="18" cy="104" rx="14" ry="6" transform="rotate(-38 18 104)"/><ellipse cx="58" cy="128" rx="15" ry="6" transform="rotate(28 58 128)"/><ellipse cx="132" cy="52" rx="14" ry="6" transform="rotate(-18 132 52)"/><ellipse cx="70" cy="26" rx="12" ry="5" transform="rotate(14 70 26)"/></g><g fill="#d8d2c4"><path d="M22 88 l5 9 l-9 -2z"/><path d="M48 150 l6 8 l-10 -1z"/><path d="M120 44 l7 7 l-10 1z"/></g></svg><svg class="br" viewBox="0 0 200 200" fill="none"><path d="M8 0 C30 50 6 90 34 128 C52 152 44 178 62 200" stroke="#2e4a2a" stroke-width="4"/><path d="M0 34 C44 44 74 26 108 44 C136 58 158 48 190 66" stroke="#243d21" stroke-width="3"/><g fill="#7a1226"><circle cx="34" cy="70" r="11"/><circle cx="26" cy="62" r="8"/><circle cx="43" cy="62" r="8"/><circle cx="34" cy="79" r="8"/></g><circle cx="34" cy="70" r="4" fill="#c9a24b"/><g fill="#a31636"><circle cx="96" cy="40" r="9"/><circle cx="89" cy="33" r="6.5"/><circle cx="103" cy="33" r="6.5"/><circle cx="96" cy="47" r="6.5"/></g><circle cx="96" cy="40" r="3.2" fill="#e8c87a"/><g fill="#35542f"><ellipse cx="18" cy="104" rx="14" ry="6" transform="rotate(-38 18 104)"/><ellipse cx="58" cy="128" rx="15" ry="6" transform="rotate(28 58 128)"/><ellipse cx="132" cy="52" rx="14" ry="6" transform="rotate(-18 132 52)"/><ellipse cx="70" cy="26" rx="12" ry="5" transform="rotate(14 70 26)"/></g><g fill="#d8d2c4"><path d="M22 88 l5 9 l-9 -2z"/><path d="M48 150 l6 8 l-10 -1z"/><path d="M120 44 l7 7 l-10 1z"/></g></svg></div>
 <header><h1>The <span>Reading</span> Room</h1><div class="sub">for Elise, who likes her love stories dangerous</div></header>
@@ -88,12 +108,12 @@ button{transition:transform .15s,box-shadow .3s}button:active{transform:scale(.9
 </main>
 <dialog id="detail"></dialog>
 <nav>
-<button data-v="home" class="on" onclick="show('home',this)">Home</button>
-<button data-v="shelves" onclick="show('shelves',this)">Shelves</button>
-<button data-v="add" onclick="show('add',this)">＋ Add</button>
-<button data-v="ritual" onclick="show('ritual',this)">Ritual</button>
-<button data-v="journal" onclick="show('journal',this)">Journal</button>
-<button data-v="stats" onclick="show('stats',this)">Stats</button>
+<button data-v="home" class="on" onclick="show('home',this)">⌂<br>Home</button>
+<button data-v="shelves" onclick="show('shelves',this)">▦<br>Shelves</button>
+<button data-v="add" onclick="show('add',this)">＋<br>Add</button>
+<button data-v="ritual" onclick="show('ritual',this)">🕯<br>Ritual</button>
+<button data-v="journal" onclick="show('journal',this)">✒<br>Journal</button>
+<button data-v="stats" onclick="show('stats',this)">✦<br>Stats</button>
 </nav>
 <script>
 const STATUSES=['Currently Reading','Finished','Want to Read','Want to Buy','Favorites','Did Not Finish','Owned','On Hold'];
@@ -108,11 +128,13 @@ function shelfHTML(title,list){return `<div class="card"><div class="shelfTitle"
 function streak(){let days=new Set(sessions.map(s=>s.date));let n=0,d=new Date();while(days.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
 function render(){
  const cur=books.filter(b=>b.status==='Currently Reading');
+ const quotes=[['A reader lives a thousand lives before he dies.','GEORGE R.R. MARTIN'],['Whatever our souls are made of, his and mine are the same.','EMILY BRONTE'],['I am no bird; and no net ensnares me.','CHARLOTTE BRONTE'],['He is more myself than I am.','EMILY BRONTE']];
+ const q=quotes[new Date().getDate()%quotes.length];
  document.getElementById('view-home').innerHTML=
-  `<div class="card"><div class="shelfTitle"><span>Welcome back, Elise</span><span>🔥 ${streak()} day streak</span></div>
+  `<div class="card"><p class="quote">&ldquo;${q[0]}&rdquo;<small>— ${q[1]}</small></p></div><div class="card"><div class="shelfTitle"><span>Welcome back, Elise</span><span>🔥 ${streak()} day streak</span></div>
    <p style="color:var(--beige)">${books.length} books in your library · ${books.filter(b=>b.status==='Finished').length} finished · ${sessions.reduce((a,s)=>a+s.minutes,0)} reading minutes</p></div>`
   +shelfHTML('Currently Reading',cur)
-  +cur.map(b=>`<div class="card"><b>${esc(b.title)}</b><p style="color:var(--beige)">Page ${b.currentPage||0} of ${b.pages||'?'} · ${b.pages?Math.round((b.currentPage||0)/b.pages*100):0}%</p><div class="progress"><i style="width:${b.pages?Math.min(100,(b.currentPage||0)/b.pages*100):0}%"></i></div></div>`).join('')
+  +cur.map(b=>{const pct=b.pages?Math.min(100,Math.round((b.currentPage||0)/b.pages*100)):0;return `<div class="card"><div class="ringWrap"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(201,162,75,.22)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="#a31636" stroke-width="9" stroke-linecap="round" stroke-dasharray="${pct*2.64} 264" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" fill="#f3e6d8" font-size="19">${pct}%</text></svg><div><b>${esc(b.title)}</b><p style="color:var(--beige)">Page ${b.currentPage||0} of ${b.pages||'?'} — the next chapter is waiting.</p></div></div></div>`}).join('')
   +shelfHTML('Favorites',books.filter(b=>b.favorite||b.status==='Favorites'));
  const sortMode=localStorage.getItem('rr_sort')||'added';
  const sorted=[...books].sort((a,b)=>sortMode==='title'?a.title.localeCompare(b.title):sortMode==='author'?(a.author||'').localeCompare(b.author||''):sortMode==='rating'?(b.rating||0)-(a.rating||0):new Date(b.added)-new Date(a.added));
