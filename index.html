@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171311"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>The Reading Room</title><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#171311;--espresso:#211B19;--walnut:#382A23;--brown:#594235;--gold:#C5A059;--cream:#F5EBDD;--beige:#D6C4AA}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#3a2a20,var(--bg));color:var(--cream);font-family:Georgia,'Times New Roman',serif;padding-bottom:92px}
+header{padding:28px 20px 8px;text-align:center}h1{margin:0;font-size:34px;letter-spacing:2px;color:var(--cream)}h1 span{color:var(--gold)}
+.sub{color:var(--beige);font-style:italic;margin-top:4px}
+main{max-width:760px;margin:0 auto;padding:12px 16px}
+.card{background:linear-gradient(180deg,#2a201b,var(--espresso));border:1px solid #4a382c;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.shelfTitle{display:flex;justify-content:space-between;align-items:baseline;color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:14px}
+.shelf{display:flex;gap:14px;overflow-x:auto;padding:16px 4px 10px;min-height:168px;align-items:flex-end;background:linear-gradient(180deg,transparent 88%,#4a3222 88%,#2e1f16 96%,#1c130e);border-bottom:10px solid #241811;border-radius:6px}
+.book{flex:0 0 auto;width:92px;cursor:pointer;text-align:center;transition:transform .25s}.book:hover{transform:translateY(-6px)}
+.book img{width:92px;height:138px;object-fit:cover;border-radius:3px 8px 8px 3px;box-shadow:6px 8px 16px rgba(0,0,0,.6);border-left:4px solid rgba(0,0,0,.35)}
+.noCover{width:92px;height:138px;border-radius:3px 8px 8px 3px;background:linear-gradient(160deg,#5b2333,#2a1218);display:flex;align-items:center;justify-content:center;padding:8px;font-size:13px;color:var(--cream);box-shadow:6px 8px 16px rgba(0,0,0,.6)}
+.book small{display:block;margin-top:6px;color:var(--beige);font-size:11px;line-height:1.25}
+.empty{color:var(--beige);font-style:italic;padding:20px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #5a4636;background:#120e0c;color:var(--cream);font-family:inherit;font-size:16px}
+button{background:linear-gradient(180deg,#d8b878,var(--gold));color:#241a10;border:0;border-radius:999px;padding:12px 20px;font-family:inherit;font-weight:bold;cursor:pointer}
+button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.result{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #3d2d23}.result img{width:52px;height:78px;object-fit:cover;border-radius:4px}
+.progress{height:10px;background:#120e0c;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#8a6a35,var(--gold))}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(23,19,17,.96);border-top:1px solid #4a382c;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--beige);font-size:13px;padding:8px}nav button.on{color:var(--gold)}
+dialog{border:1px solid var(--gold);background:var(--espresso);color:var(--cream);border-radius:18px;max-width:92vw;width:520px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.7)} .stars{font-size:28px;color:var(--gold);cursor:pointer;letter-spacing:4px}
+.timer{font-size:52px;text-align:center;color:var(--gold);margin:10px}.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat div{background:#120e0c;border-radius:12px;padding:14px;text-align:center}.stat b{font-size:26px;color:var(--gold);display:block}
+.hidden{display:none}
+</style></head><body>
+<header><h1>The <span>Reading</span> Room</h1><div class="sub">Elise’s private library</div></header>
+<main>
+<section id="view-home"></section>
+<section id="view-shelves" class="hidden"></section>
+<section id="view-add" class="hidden">
+ <div class="card"><div class="shelfTitle"><span>Add a book</span></div>
+ <input id="q" placeholder="Search title, author, or ISBN…">
+ <div class="row"><button onclick="searchBooks()">Search</button></div>
+ <div id="results"></div></div>
+ <div class="card"><div class="shelfTitle"><span>Add manually</span></div>
+ <input id="mTitle" placeholder="Title"><input id="mAuthor" placeholder="Author">
+ <input id="mPages" type="number" placeholder="Pages"><input id="mGenre" placeholder="Genre">
+ <input id="mSeries" placeholder="Series (optional)">
+ <select id="mStatus"></select>
+ <button onclick="addManual()">Add to library</button></div>
+</section>
+<section id="view-ritual" class="hidden">
+ <div class="card"><div class="shelfTitle"><span>Daily Reading Ritual</span><span id="streak"></span></div>
+ <p style="color:var(--beige)">Take a little time for yourself. Your next chapter is waiting.</p>
+ <label>Goal (minutes)<select id="goal"><option>10</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select></label>
+ <div class="timer" id="timer">20:00</div>
+ <div class="row"><button onclick="startTimer()">Start</button><button class="ghost" onclick="pauseTimer()">Pause</button><button class="ghost" onclick="endTimer()">End session</button></div>
+ <p id="ritualMsg" style="text-align:center;color:var(--beige)"></p></div>
+</section>
+<section id="view-stats" class="hidden"></section>
+</main>
+<dialog id="detail"></dialog>
+<nav>
+<button data-v="home" class="on" onclick="show('home',this)">Home</button>
+<button data-v="shelves" onclick="show('shelves',this)">Shelves</button>
+<button data-v="add" onclick="show('add',this)">＋ Add</button>
+<button data-v="ritual" onclick="show('ritual',this)">Ritual</button>
+<button data-v="stats" onclick="show('stats',this)">Stats</button>
+</nav>
+<script>
+const STATUSES=['Currently Reading','Finished','Want to Read','Want to Buy','Favorites','Did Not Finish','Owned','On Hold'];
+let books=JSON.parse(localStorage.getItem('rr_books')||'[]');
+let sessions=JSON.parse(localStorage.getItem('rr_sessions')||'[]');
+const save=()=>{localStorage.setItem('rr_books',JSON.stringify(books));localStorage.setItem('rr_sessions',JSON.stringify(sessions));render()};
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(v,btn){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById('view-'+v).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');render()}
+function bookHTML(b){return `<div class="book" onclick="openBook('${b.id}')">${b.cover?`<img src="${esc(b.cover)}" alt="">`:`<div class="noCover">${esc(b.title)}</div>`}<small>${esc(b.title)}<br>${esc(b.author)}</small></div>`}
+function shelfHTML(title,list){return `<div class="card"><div class="shelfTitle"><span>${title}</span><span>${list.length}</span></div><div class="shelf">${list.length?list.map(bookHTML).join(''):'<div class="empty">This shelf is waiting for its first book.</div>'}</div></div>`}
+function streak(){let days=new Set(sessions.map(s=>s.date));let n=0,d=new Date();while(days.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
+function render(){
+ const cur=books.filter(b=>b.status==='Currently Reading');
+ document.getElementById('view-home').innerHTML=
+  `<div class="card"><div class="shelfTitle"><span>Welcome back, Elise</span><span>🔥 ${streak()} day streak</span></div>
+   <p style="color:var(--beige)">${books.length} books in your library · ${books.filter(b=>b.status==='Finished').length} finished · ${sessions.reduce((a,s)=>a+s.minutes,0)} reading minutes</p></div>`
+  +shelfHTML('Currently Reading',cur)
+  +cur.map(b=>`<div class="card"><b>${esc(b.title)}</b><p style="color:var(--beige)">Page ${b.currentPage||0} of ${b.pages||'?'} · ${b.pages?Math.round((b.currentPage||0)/b.pages*100):0}%</p><div class="progress"><i style="width:${b.pages?Math.min(100,(b.currentPage||0)/b.pages*100):0}%"></i></div></div>`).join('')
+  +shelfHTML('Favorites',books.filter(b=>b.favorite||b.status==='Favorites'));
+ document.getElementById('view-shelves').innerHTML=STATUSES.map(s=>shelfHTML(s,books.filter(b=>b.status===s||(s==='Favorites'&&b.favorite)))).join('');
+ document.getElementById('mStatus').innerHTML=STATUSES.map(s=>`<option>${s}</option>`).join('');
+ document.getElementById('streak').textContent='🔥 '+streak()+' day streak';
+ const fin=books.filter(b=>b.status==='Finished');
+ document.getElementById('view-stats').innerHTML=`<div class="card"><div class="shelfTitle"><span>Your reading life</span></div><div class="stat">
+  <div><b>${books.length}</b>Books</div><div><b>${fin.length}</b>Finished</div>
+  <div><b>${fin.reduce((a,b)=>a+(+b.pages||0),0)}</b>Pages read</div><div><b>${sessions.reduce((a,s)=>a+s.minutes,0)}</b>Minutes</div>
+  <div><b>${streak()}</b>Day streak</div><div><b>${books.filter(b=>b.status==='Want to Buy').length}</b>Wishlist</div></div></div>`;
+}
+async function searchBooks(){
+ const q=document.getElementById('q').value.trim();if(!q)return;
+ const box=document.getElementById('results');box.innerHTML='<p class="empty">Searching the stacks…</p>';
+ try{
+  let r=await fetch('https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(q)+'&maxResults=12');let d=await r.json();
+  let items=(d.items||[]).map(i=>{let v=i.volumeInfo;return{title:v.title,author:(v.authors||[]).join(', '),cover:(v.imageLinks||{}).thumbnail||'',pages:v.pageCount||'',genre:(v.categories||[])[0]||'',desc:v.description||'',isbn:((v.industryIdentifiers||[])[0]||{}).identifier||'',publisher:v.publisher||'',date:v.publishedDate||''}});
+  if(!items.length){r=await fetch('https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&limit=12');d=await r.json();
+   items=(d.docs||[]).map(v=>({title:v.title,author:(v.author_name||[]).join(', '),cover:v.cover_i?`https://covers.openlibrary.org/b/id/${v.cover_i}-M.jpg`:'',pages:v.number_of_pages_median||'',genre:'',desc:'',isbn:(v.isbn||[])[0]||'',publisher:'',date:v.first_publish_year||''}));}
+  window._results=items;
+  box.innerHTML=items.length?items.map((b,i)=>`<div class="result">${b.cover?`<img src="${esc(b.cover)}">`:''}<div style="flex:1"><b>${esc(b.title)}</b><br><small style="color:var(--beige)">${esc(b.author)} ${b.pages?'· '+b.pages+' pages':''}</small></div><button onclick="addResult(${i})">Add</button></div>`).join(''):'<p class="empty">No matches. Try the manual form below.</p>';
+ }catch(e){box.innerHTML='<p class="empty">Search needs internet. Manual add still works offline.</p>'}
+}
+function addBook(b){if(b.isbn&&books.some(x=>x.isbn&&x.isbn===b.isbn)){alert('That book is already in your library.');return}
+ books.unshift({id:Date.now()+'',status:'Want to Read',currentPage:0,rating:0,notes:'',favorite:false,added:new Date().toISOString(),...b});save();alert('Added to Want to Read. Tap it on the shelf to move it.')}
+function addResult(i){addBook(window._results[i])}
+function addManual(){const t=document.getElementById('mTitle').value.trim();if(!t)return alert('Give it a title first.');
+ addBook({title:t,author:document.getElementById('mAuthor').value,pages:+document.getElementById('mPages').value||'',genre:document.getElementById('mGenre').value,series:document.getElementById('mSeries').value,status:document.getElementById('mStatus').value,cover:'',desc:'',isbn:''})}
+function openBook(id){const b=books.find(x=>x.id===id);const d=document.getElementById('detail');
+ d.innerHTML=`<div style="text-align:center">${b.cover?`<img src="${esc(b.cover)}" style="width:150px;border-radius:8px;box-shadow:0 12px 30px #000">`:''}
+ <h2 style="margin:10px 0 2px">${esc(b.title)}</h2><div style="color:var(--beige)">${esc(b.author)}</div>
+ <p style="color:var(--beige);font-size:14px">${esc(b.genre)} ${b.pages?'· '+b.pages+' pages':''} ${b.date?'· '+esc(b.date):''}</p></div>
+ <p style="color:var(--beige)">${esc(b.desc)}</p>
+ <div class="stars" onclick="rate('${b.id}',event)">${'★'.repeat(b.rating||0)}${'☆'.repeat(5-(b.rating||0))}</div>
+ <label>Shelf<select id="dStatus">${STATUSES.map(s=>`<option ${s===b.status?'selected':''}>${s}</option>`).join('')}</select></label>
+ <label>Current page<input id="dPage" type="number" value="${b.currentPage||0}"></label>
+ <label>Notes & favorite quotes<textarea id="dNotes" rows="4">${esc(b.notes)}</textarea></label>
+ <div class="row"><button onclick="saveBook('${b.id}')">Save</button>
+ <button class="ghost" onclick="toggleFav('${b.id}')">${b.favorite?'♥ Favorite':'♡ Favorite'}</button>
+ <button class="ghost" onclick="delBook('${b.id}')">Remove</button></div>
+ <p style="text-align:center"><button class="ghost" onclick="document.getElementById('detail').close()">Close</button></p>`;
+ d.showModal()}
+function rate(id,e){const b=books.find(x=>x.id===id);const r=e.target.getBoundingClientRect();b.rating=Math.max(1,Math.min(5,Math.ceil((e.clientX-r.left)/r.width*5)));save();openBook(id)}
+function saveBook(id){const b=books.find(x=>x.id===id);b.status=document.getElementById('dStatus').value;b.currentPage=+document.getElementById('dPage').value||0;b.notes=document.getElementById('dNotes').value;
+ if(b.pages&&b.currentPage>=b.pages){b.status='Finished';b.completed=new Date().toISOString()}save();document.getElementById('detail').close()}
+function toggleFav(id){const b=books.find(x=>x.id===id);b.favorite=!b.favorite;save();openBook(id)}
+function delBook(id){if(confirm('Remove this book?')){books=books.filter(x=>x.id!==id);save();document.getElementById('detail').close()}}
+let timerInt=null,remain=20*60,elapsed=0;
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function startTimer(){if(timerInt)return;remain=+document.getElementById('goal').value*60-elapsed;
+ timerInt=setInterval(()=>{remain--;elapsed++;document.getElementById('timer').textContent=fmt(Math.max(0,remain));
+  if(remain<=0){endTimer();document.getElementById('ritualMsg').textContent='Beautifully done. Another day, another chapter, another little escape.'}},1000)}
+function pauseTimer(){clearInterval(timerInt);timerInt=null}
+function endTimer(){pauseTimer();if(elapsed>=60){sessions.push({date:new Date().toISOString().slice(0,10),minutes:Math.round(elapsed/60)});save()}
+ elapsed=0;document.getElementById('timer').textContent=fmt(+document.getElementById('goal').value*60)}
+document.getElementById('goal').onchange=e=>{if(!timerInt)document.getElementById('timer').textContent=fmt(+e.target.value*60)};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+render();
+</script></body></html>
