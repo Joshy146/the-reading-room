@@ -88,7 +88,11 @@ function render(){
   +shelfHTML('Currently Reading',cur)
   +cur.map(b=>`<div class="card"><b>${esc(b.title)}</b><p style="color:var(--beige)">Page ${b.currentPage||0} of ${b.pages||'?'} · ${b.pages?Math.round((b.currentPage||0)/b.pages*100):0}%</p><div class="progress"><i style="width:${b.pages?Math.min(100,(b.currentPage||0)/b.pages*100):0}%"></i></div></div>`).join('')
   +shelfHTML('Favorites',books.filter(b=>b.favorite||b.status==='Favorites'));
- document.getElementById('view-shelves').innerHTML=STATUSES.map(s=>shelfHTML(s,books.filter(b=>b.status===s||(s==='Favorites'&&b.favorite)))).join('');
+ const sortMode=localStorage.getItem('rr_sort')||'added';
+ const sorted=[...books].sort((a,b)=>sortMode==='title'?a.title.localeCompare(b.title):sortMode==='author'?(a.author||'').localeCompare(b.author||''):sortMode==='rating'?(b.rating||0)-(a.rating||0):new Date(b.added)-new Date(a.added));
+ document.getElementById('view-shelves').innerHTML=`<div class="card"><label>Sort shelves by<select onchange="localStorage.setItem('rr_sort',this.value);render()">
+ ${[['added','Date added'],['title','Title A–Z'],['author','Author A–Z'],['rating','Highest rated']].map(o=>`<option value="${o[0]}" ${o[0]===sortMode?'selected':''}>${o[1]}</option>`).join('')}</select></label></div>`
+ +STATUSES.map(s=>shelfHTML(s,sorted.filter(b=>b.status===s||(s==='Favorites'&&b.favorite)))).join('');
  document.getElementById('mStatus').innerHTML=STATUSES.map(s=>`<option>${s}</option>`).join('');
  document.getElementById('streak').textContent='🔥 '+streak()+' day streak';
  const fin=books.filter(b=>b.status==='Finished');
