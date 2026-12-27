@@ -94,6 +94,12 @@ dialog{z-index:60}
 .heat i.on{background:linear-gradient(180deg,#a31636,#5d0d20);box-shadow:0 0 12px rgba(163,22,54,.55)}
 .tag{display:inline-block;padding:3px 10px;border:1px solid rgba(201,162,75,.45);border-radius:999px;color:var(--gold);font-size:12px;margin:2px}
 .burst{position:fixed;z-index:90;pointer-events:none;width:14px;height:20px;border-radius:90% 4px 90% 4px;background:radial-gradient(circle at 35% 30%,#e0264a,#6d0d20 72%)}
+
+.vines .corner{width:min(38vw,380px);opacity:.92}
+.empty{padding-bottom:34px}
+#ambBtn{z-index:70;background:rgba(20,10,14,.82)!important}
+@keyframes flame{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.18) rotate(3deg)}}
+.flame{display:inline-block;animation:flame 1.1s ease-in-out infinite}
 </style></head><body>
 <div class="vines"><img class="corner tl" alt=""><img class="corner tr" alt=""><img class="corner bl" alt=""><img class="corner br" alt=""></div>
 <button id="ambBtn" class="ghost" onclick="toggleAmbient()">🕯 Ambience</button><div id="toast"></div>
@@ -146,7 +152,7 @@ let libQuery='';
 let journal=JSON.parse(localStorage.getItem('rr_journal')||'[]');
 const save=()=>{localStorage.setItem('rr_books',JSON.stringify(books));localStorage.setItem('rr_sessions',JSON.stringify(sessions));localStorage.setItem('rr_journal',JSON.stringify(journal));render()};
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function show(v,btn){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById('view-'+v).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');render()}
+function show(v,btn){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById('view-'+v).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');window.scrollTo({top:0,behavior:'smooth'});render()}
 function bookHTML(b){return `<div class="book" onclick="openBook('${b.id}')">${b.cover?`<img src="${esc(b.cover)}" alt="">`:`<div class="noCover">${esc(b.title)}</div>`}<small>${esc(b.title)}<br>${esc(b.author)}</small></div>`}
 function shelfHTML(title,list){return `<div class="card"><div class="shelfTitle"><span>${title}</span><span>${list.length}</span></div><div class="shelf">${list.length?list.map(bookHTML).join(''):'<div class="empty">This shelf is waiting for its first book.</div>'}</div></div>`}
 function streak(){let days=new Set(sessions.map(s=>s.date));let n=0,d=new Date();while(days.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
@@ -155,11 +161,12 @@ function render(){
  const quotes=[['A reader lives a thousand lives before he dies.','GEORGE R.R. MARTIN'],['Whatever our souls are made of, his and mine are the same.','EMILY BRONTE'],['I am no bird; and no net ensnares me.','CHARLOTTE BRONTE'],['He is more myself than I am.','EMILY BRONTE']];
  const q=quotes[new Date().getDate()%quotes.length];
  document.getElementById('view-home').innerHTML=
-  `<div class="card"><p class="quote">&ldquo;${q[0]}&rdquo;<small>— ${q[1]}</small></p></div><div class="card"><div class="shelfTitle"><span>Welcome back, Elise</span><span>🔥 ${streak()} day streak</span></div>
+  `<div class="card"><p class="quote">&ldquo;${q[0]}&rdquo;<small>— ${q[1]}</small></p></div><div class="card"><div class="shelfTitle"><span>Welcome back, Elise</span><span><span class="flame">🔥</span> ${streak()} day streak</span></div>
    <p style="color:var(--beige)">${books.length} books in your library · ${books.filter(b=>b.status==='Finished').length} finished · ${sessions.reduce((a,s)=>a+s.minutes,0)} reading minutes</p></div>`
   +shelfHTML('Currently Reading',cur)
   +cur.map(b=>{const pct=b.pages?Math.min(100,Math.round((b.currentPage||0)/b.pages*100)):0;return `<div class="card"><div class="ringWrap"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(201,162,75,.22)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="#a31636" stroke-width="9" stroke-linecap="round" stroke-dasharray="${pct*2.64} 264" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" fill="#f3e6d8" font-size="19">${pct}%</text></svg><div><b>${esc(b.title)}</b><p style="color:var(--beige)">Page ${b.currentPage||0} of ${b.pages||'?'} — the next chapter is waiting.</p></div></div></div>`}).join('')
-  +shelfHTML('Favorites',books.filter(b=>b.favorite||b.status==='Favorites'));
+  +shelfHTML('Favorites',books.filter(b=>b.favorite||b.status==='Favorites'))
+  +`<div class="card" style="text-align:center"><p class="quote">Can't decide, Elise?</p><button onclick="pickNext()">Choose my next obsession</button></div>`;
  const sortMode=localStorage.getItem('rr_sort')||'added';
  const sorted=[...books].filter(b=>!libQuery||(b.title+' '+b.author+' '+(b.series||'')).toLowerCase().includes(libQuery)).sort((a,b)=>sortMode==='title'?a.title.localeCompare(b.title):sortMode==='author'?(a.author||'').localeCompare(b.author||''):sortMode==='rating'?(b.rating||0)-(a.rating||0):new Date(b.added)-new Date(a.added));
  document.getElementById('view-shelves').innerHTML=`<div class="card"><input placeholder="Search her library…" oninput="libQuery=this.value.toLowerCase();render()" value="${esc(libQuery)}"><label>Sort shelves by<select onchange="localStorage.setItem('rr_sort',this.value);render()">
@@ -264,7 +271,7 @@ function wrappedHTML(){const yr=new Date().getFullYear();const fin=books.filter(
  <div class="shelfTitle"><span>✦ ${yr} Reading Wrapped ✦</span></div>
  <p style="font-family:'Cormorant Garamond',serif;font-size:20px">${fin.length} books finished · ${fin.reduce((a,b)=>a+(+b.pages||0),0)} pages · ${sessions.reduce((a,x)=>a+x.minutes,0)} minutes lost in other worlds</p>
  ${top?`<p style="color:var(--beige)">Highest rated: <b style="color:var(--gold)">${esc(top.title)}</b> ${'★'.repeat(top.rating)}</p>`:''}
- <p style="color:var(--beige)">Longest streak energy: 🔥 ${streak()} days</p></div>`}
+ <p style="color:var(--beige)">Longest streak energy: <span class="flame">🔥</span> ${streak()} days</p></div>`}
 function settingsHTML(){return `<div class="card"><div class="shelfTitle"><span>Make it hers</span></div>
  <div class="row"><button class="ghost" onclick="setAccent('#c9a24b','#7a1226')">Gold & blood</button>
  <button class="ghost" onclick="setAccent('#b76e79','#4a1226')">Rose gold</button>
@@ -284,6 +291,9 @@ async function setReminder(){const t=document.getElementById('remindTime').value
  if('Notification' in window){const perm=await Notification.requestPermission();
   document.getElementById('ritualMsg').textContent=perm==='granted'?('Reminder saved for '+t+'. Your next chapter is waiting.'):('Ritual time saved for '+t+'. Notifications are off in browser settings.')}
  else document.getElementById('ritualMsg').textContent='Ritual time saved for '+t+'.'}
+function pickNext(){const pool=books.filter(b=>['Want to Read','Want to Buy','On Hold'].includes(b.status));
+ if(!pool.length){toast('Add a few Want to Read books first.');return}
+ const b=pool[Math.floor(Math.random()*pool.length)];petalBurst();toast('Tonight: '+b.title);setTimeout(()=>openBook(b.id),700)}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function petalBurst(){for(let i=0;i<26;i++){const p=document.createElement('div');p.className='burst';p.style.left='50vw';p.style.top='55vh';document.body.appendChild(p);
  const a=Math.random()*Math.PI*2,d=90+Math.random()*260;p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-130}px) rotate(${Math.random()*540-270}deg)`,opacity:0}],{duration:1400+Math.random()*900,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>p.remove()}}
