@@ -235,11 +235,11 @@ function startTimer(){if(timerInt)return;remain=+document.getElementById('goal')
  timerInt=setInterval(()=>{remain--;elapsed++;document.getElementById('timer').textContent=fmt(Math.max(0,remain));
   if(remain<=0){endTimer();document.getElementById('ritualMsg').textContent='Beautifully done. Another day, another chapter, another little escape.'}},1000)}
 function pauseTimer(){clearInterval(timerInt);timerInt=null}
-function endTimer(){pauseTimer();if(elapsed>=60){sessions.push({date:new Date().toISOString().slice(0,10),minutes:Math.round(elapsed/60)});save()}
+function endTimer(){pauseTimer();if(elapsed>=60){sessions.push({date:new Date().toISOString().slice(0,10),minutes:Math.round(elapsed/60)});save();petalBurst();toast('Ritual complete. '+Math.round(elapsed/60)+' minutes in another world.')}
  elapsed=0;document.getElementById('timer').textContent=fmt(+document.getElementById('goal').value*60)}
 document.getElementById('goal').onchange=e=>{if(!timerInt)document.getElementById('timer').textContent=fmt(+e.target.value*60)};
 function addJournal(){const t=document.getElementById('jText').value.trim();if(!t)return;const bid=document.getElementById('jBook').value;const b=books.find(x=>x.id===bid);
- journal.push({date:new Date().toLocaleDateString(),text:t,bookTitle:b?b.title:''});save()}
+ journal.push({date:new Date().toLocaleDateString(),text:t,bookTitle:b?b.title:''});save();toast('Saved to her journal.')}
 function seriesHTML(){const map={};books.filter(b=>b.series).forEach(b=>{(map[b.series]=map[b.series]||[]).push(b)});
  const keys=Object.keys(map);if(!keys.length)return '';
  return `<div class="card"><div class="shelfTitle"><span>Series</span></div>`+keys.map(k=>{const list=map[k];const done=list.filter(b=>b.status==='Finished').length;
