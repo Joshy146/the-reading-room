@@ -38,7 +38,9 @@ dialog::backdrop{background:rgba(0,0,0,.7)} .stars{font-size:28px;color:var(--go
 <section id="view-add" class="hidden">
  <div class="card"><div class="shelfTitle"><span>Add a book</span></div>
  <input id="q" placeholder="Search title, author, or ISBN…">
- <div class="row"><button onclick="searchBooks()">Search</button></div>
+ <div class="row"><button onclick="searchBooks()">Search</button><button class="ghost" onclick="scanBarcode()">📷 Scan barcode</button></div>
+ <video id="cam" class="hidden" style="width:100%;border-radius:12px;margin-top:10px" playsinline></video>
+ <p id="scanMsg" style="color:var(--beige)"></p>
  <div id="results"></div></div>
  <div class="card"><div class="shelfTitle"><span>Add manually</span></div>
  <input id="mTitle" placeholder="Title"><input id="mAuthor" placeholder="Author">
@@ -94,7 +96,7 @@ function render(){
   <div><b>${books.length}</b>Books</div><div><b>${fin.length}</b>Finished</div>
   <div><b>${fin.reduce((a,b)=>a+(+b.pages||0),0)}</b>Pages read</div><div><b>${sessions.reduce((a,s)=>a+s.minutes,0)}</b>Minutes</div>
   <div><b>${streak()}</b>Day streak</div><div><b>${books.filter(b=>b.status==='Want to Buy').length}</b>Wishlist</div></div></div>`
-  + achievementsHTML() + seriesHTML() + wishlistHTML();
+  + achievementsHTML() + seriesHTML() + wishlistHTML() + wrappedHTML() + settingsHTML();
  document.getElementById('view-journal').innerHTML=`<div class="card"><div class="shelfTitle"><span>Reading Journal</span></div>
   <select id="jBook"><option value="">No book / just thoughts</option>${books.map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join('')}</select>
   <textarea id="jText" rows="4" placeholder="A quote, a scene, a feeling, a character you can't stop thinking about…"></textarea>
@@ -160,6 +162,43 @@ function wishlistHTML(){const w=books.filter(b=>b.status==='Want to Buy');if(!w.
 function achievementsHTML(){const fin=books.filter(b=>b.status==='Finished').length;const pages=books.filter(b=>b.status==='Finished').reduce((a,b)=>a+(+b.pages||0),0);
  const list=[['First book finished',fin>=1],['10 books finished',fin>=10],['25 books finished',fin>=25],['1,000 pages read',pages>=1000],['7-day streak',streak()>=7],['A shelf of favorites',books.filter(b=>b.favorite).length>=5]];
  return `<div class="card"><div class="shelfTitle"><span>Achievements</span></div>`+list.map(a=>`<p style="opacity:${a[1]?1:.35}">${a[1]?'✦':'·'} ${a[0]}</p>`).join('')+'</div>'}
+async function scanBarcode(){
+ const msg=document.getElementById('scanMsg'),vid=document.getElementById('cam');
+ if(!('BarcodeDetector' in window)){msg.textContent='Camera scanning is not supported in this browser. Type the ISBN number above and hit Search instead.';return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  vid.srcObject=stream;vid.classList.remove('hidden');await vid.play();
+  msg.textContent='Point the camera at the barcode on the back of the book…';
+  const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+  const tick=async()=>{try{const codes=await det.detect(vid);
+    if(codes.length){const isbn=codes[0].rawValue;stream.getTracks().forEach(t=>t.stop());vid.classList.add('hidden');
+     document.getElementById('q').value=isbn;msg.textContent='Found ISBN '+isbn;searchBooks();return}
+   }catch(e){}
+   if(vid.srcObject) requestAnimationFrame(tick)};
+  tick();
+ }catch(e){msg.textContent='Camera permission was blocked. Type the ISBN above and hit Search.'}
+}
+function wrappedHTML(){const yr=new Date().getFullYear();const fin=books.filter(b=>b.status==='Finished');
+ const top=books.filter(b=>b.rating).sort((a,b)=>b.rating-a.rating)[0];
+ return `<div class="card" style="text-align:center;background:linear-gradient(180deg,rgba(122,18,38,.5),rgba(26,16,20,.96))">
+ <div class="shelfTitle"><span>✦ ${yr} Reading Wrapped ✦</span></div>
+ <p style="font-family:'Cormorant Garamond',serif;font-size:20px">${fin.length} books finished · ${fin.reduce((a,b)=>a+(+b.pages||0),0)} pages · ${sessions.reduce((a,x)=>a+x.minutes,0)} minutes lost in other worlds</p>
+ ${top?`<p style="color:var(--beige)">Highest rated: <b style="color:var(--gold)">${esc(top.title)}</b> ${'★'.repeat(top.rating)}</p>`:''}
+ <p style="color:var(--beige)">Longest streak energy: 🔥 ${streak()} days</p></div>`}
+function settingsHTML(){return `<div class="card"><div class="shelfTitle"><span>Make it hers</span></div>
+ <div class="row"><button class="ghost" onclick="setAccent('#c9a24b','#7a1226')">Gold & blood</button>
+ <button class="ghost" onclick="setAccent('#b76e79','#4a1226')">Rose gold</button>
+ <button class="ghost" onclick="setAccent('#9db4c0','#1c2a33')">Moonlight</button></div>
+ <div class="row" style="margin-top:10px"><button onclick="exportData()">Export backup</button>
+ <label style="flex:1"><button class="ghost" style="width:100%" onclick="document.getElementById('importFile').click()">Import backup</button></label></div>
+ <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)"></div>`}
+function setAccent(gold,blood){document.documentElement.style.setProperty('--gold',gold);document.documentElement.style.setProperty('--blood',blood);
+ localStorage.setItem('rr_accent',JSON.stringify({gold,blood}))}
+function exportData(){const blob=new Blob([JSON.stringify({books,sessions,journal},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='reading-room-backup.json';a.click()}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);books=d.books||[];sessions=d.sessions||[];journal=d.journal||[];save();alert('Library restored.')}catch(x){alert('That file did not look like a Reading Room backup.')}};r.readAsText(f)}
+try{const a=JSON.parse(localStorage.getItem('rr_accent')||'null');if(a)setAccent(a.gold,a.blood)}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 render();
 </script></body></html>
